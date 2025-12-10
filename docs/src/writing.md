@@ -109,12 +109,12 @@ JSON.json(person; omit_null=true, omit_empty=true)
 # {"name":"Alice","email":"alice@example.com"}
 ```
 
-Note that we can also control whether null or empty values are omitted at the type level, either by overloading `omit_null`/`omit_empty` functions:
+Note that we can also control whether null or empty values are omitted at the type level, either by overloading [`JSON.omit_null`](@ref)/[`JSON.omit_empty`](@ref) functions:
 ```julia
 JSON.omit_null(::Type{Person}) = true
 ```
 
-Or by using a convenient macro annotation when defining the struct:
+Or by using a convenient macro [`@omit_null`](@ref) and [`@omit_empty`](@ref) annotation when defining the struct:
 ```julia
 @omit_null struct Person
     name::String
@@ -122,6 +122,11 @@ Or by using a convenient macro annotation when defining the struct:
     phone::Union{String, Nothing}
     tags::Vector{String}
 end
+
+# @omit_null can be used with other macros such as @defaults.
+@omit_null @defaults struct Foo ... end  # OK
+# Note that @omit_null must be called in the top level.
+@defaults @omit_null struct Bar ... end  # NG
 ```
 
 #### Field-level overrides with `JSON.Null` / `JSON.Omit`
