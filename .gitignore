@@ -4,3 +4,4 @@ data/*.json
 Manifest.toml
 test/jsonchecker/**
 test/JSONTestSuite/**
+/docs/build/
