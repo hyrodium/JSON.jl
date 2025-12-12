@@ -240,7 +240,9 @@ JSON.json(data) |> println
 
 For full control over how a type is serialized, you can define a `JSON.lower` method:
 
-```julia
+```@repl
+using JSON
+
 struct Coordinate
     lat::Float64
     lon::Float64
