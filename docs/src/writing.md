@@ -53,40 +53,31 @@ JSON.json(x; pretty=4)  # 4-space indentation
 
 Example of pretty printing:
 
-```julia
+```@repl pretty
+using JSON
+
 data = Dict("name" => "Alice", "scores" => [95, 87, 92])
 
 # Compact output
-JSON.json(data)
-# {"name":"Alice","scores":[95,87,92]}
+JSON.json(data) |> println
 
 # Pretty printed
-JSON.json(data; pretty=true)
-# {
-#   "name": "Alice",
-#   "scores": [
-#     95,
-#     87,
-#     92
-#   ]
-# }
+JSON.json(data; pretty=true) |> println
 ```
 
 When pretty printing, you can also control which arrays get printed inline versus multiline using the `inline_limit` option:
 
-```julia
-JSON.json(data; pretty=true, inline_limit=10)
-# {
-#   "name": "Alice",
-#   "scores": [95, 87, 92]
-# }
+```@repl pretty
+JSON.json(data; pretty=true, inline_limit=10) |> println
 ```
 
 ### Null and Empty Value Handling
 
 JSON.json provides options to control how `nothing`, `missing`, and empty collections are handled:
 
-```julia
+```@repl
+using JSON
+
 struct Person
     name::String
     email::Union{String, Nothing}
@@ -98,15 +89,12 @@ person = Person("Alice", "alice@example.com", nothing, String[])
 
 # Default behavior writes all values, including null
 JSON.json(person)
-# {"name":"Alice","email":"alice@example.com","phone":null,"tags":[]}
 
 # Exclude null values
 JSON.json(person; omit_null=true)
-# {"name":"Alice","email":"alice@example.com","tags":[]}
 
 # Omit empty collections as well
 JSON.json(person; omit_null=true, omit_empty=true)
-# {"name":"Alice","email":"alice@example.com"}
 ```
 
 Note that we can also control whether null or empty values are omitted at the type level, either by overloading [`JSON.omit_null`](@ref)/[`JSON.omit_empty`](@ref) functions:
@@ -143,18 +131,18 @@ fields to emit `null`, or vice-versa. JSON.jl provides two sentinel constructors
 You can reference these sentinels directly in your data types or return them from custom `lower`
 functions attached via field tags.
 
-```julia
+```@repl
+using JSON
+
 struct Profile
     id::Int
     email::Union{String, JSON.Null}
     nickname::Union{String, JSON.Omit}
 end
-
 profile = Profile(1, JSON.Null(), JSON.Omit())
 
 # `email` stays in the payload even with omit_null=true
-JSON.json(profile; omit_null=true)
-# {"id":1,"email":null}
+JSON.json(profile; omit_null=true) |> println
 
 @tags struct User
     id::Int
@@ -164,15 +152,16 @@ end
 user = User(2, nothing)
 
 # Field-level lowering can return JSON.Omit() to remove the entry entirely
-JSON.json(user)
-# {"id":2}
+JSON.json(user) |> println
 ```
 
 ### Special Numeric Values
 
 By default, JSON.json throws an error when trying to serialize `NaN`, `Inf`, or `-Inf` as they are not valid JSON. However, you can enable them with the `allownan` option:
 
-```julia
+```@repl
+using JSON
+
 numbers = [1.0, NaN, Inf, -Inf]
 
 # Default behavior throws an error
@@ -181,35 +170,31 @@ try
 catch e
     println(e)
 end
-# ArgumentError("NaN not allowed to be written in JSON spec; pass `allownan=true` to allow anyway")
 
 # With allownan=true
-JSON.json(numbers; allownan=true)
-# [1.0,NaN,Infinity,-Infinity]
+JSON.json(numbers; allownan=true) |> println
 
 # Custom representations
-JSON.json(numbers; allownan=true, nan="null", inf="1e999", ninf="-1e999")
-# [1.0,null,1e999,-1e999]
+JSON.json(numbers; allownan=true, nan="null", inf="1e999", ninf="-1e999") |> println
 ```
 
 ### Float Formatting
 
 Control how floating-point numbers are formatted in the JSON output:
 
-```julia
+```@repl
+using JSON
+
 pi_value = [Float64(π)]
 
 # Default format (shortest representation)
-JSON.json(pi_value)
-# [3.141592653589793]
+JSON.json(pi_value) |> println
 
 # Fixed decimal notation
-JSON.json(pi_value; float_style=:fixed, float_precision=2)
-# [3.14]
+JSON.json(pi_value; float_style=:fixed, float_precision=2) |> println
 
 # Scientific notation
-JSON.json(pi_value; float_style=:exp, float_precision=3)
-# [3.142e+00]
+JSON.json(pi_value; float_style=:exp, float_precision=3) |> println
 ```
 
 `float_precision` must be a positive integer when `float_style` is `:fixed` or `:exp`.
@@ -218,7 +203,9 @@ JSON.json(pi_value; float_style=:exp, float_precision=3)
 
 The JSON Lines format is useful for streaming records where each line is a JSON value:
 
-```julia
+```@repl
+using JSON
+
 records = [
     Dict("id" => 1, "name" => "Alice"),
     Dict("id" => 2, "name" => "Bob"),
@@ -226,14 +213,10 @@ records = [
 ]
 
 # Standard JSON array
-JSON.json(records)
-# [{"id":1,"name":"Alice"},{"id":2,"name":"Bob"},{"id":3,"name":"Charlie"}]
+JSON.json(records) |> println
 
 # JSON Lines format; each object on its own line, no begining or ending square brackets
-JSON.json(records; jsonlines=true)
-# {"id":1,"name":"Alice"}
-# {"id":2,"name":"Bob"}
-# {"id":3,"name":"Charlie"}
+JSON.json(records; jsonlines=true) |> println
 ```
 
 ## Customizing Types
@@ -242,14 +225,15 @@ JSON.json(records; jsonlines=true)
 
 The `JSONText` type allows you to insert raw, pre-formatted JSON directly:
 
-```julia
+```@repl
+using JSON
+
 data = Dict(
     "name" => "Alice",
     "config" => JSON.JSONText("{\"theme\":\"dark\",\"fontSize\":16}")
 )
 
-JSON.json(data)
-# {"name":"Alice","config":{"theme":"dark","fontSize":16}}
+JSON.json(data) |> println
 ```
 
 ### Custom Type Serialization with `lower`
